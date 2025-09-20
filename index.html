@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeth</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            overflow: hidden;
+            color: white;
+            background: #0a0a10;
+        }
+
+        /* Intro Screen */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(10, 10, 16, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            transition: opacity 0.8s ease-out;
+        }
+
+        #enter-button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        #enter-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Content */
+        #main-content {
+            display: none;
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Video Background */
+        #video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        /* Overlay */
+        #overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 16, 0.7);
+            z-index: 0;
+        }
+
+        /* Content */
+        #content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+
+        #profile-pic {
+            width: 32px; /* Smaller size like an emoji */
+            height: 32px;
+            margin-bottom: 10px;
+            object-fit: cover;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
+            border-radius: 50%; /* Make it circular */
+        }
+
+        #name {
+            font-size: 4rem;
+            font-weight: 300;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Typing animation */
+        #typing-container {
+            min-height: 60px;
+            margin-bottom: 30px;
+        }
+
+        #typing-text {
+            font-size: 1.5rem;
+            display: inline-block;
+            border-right: 2px solid white;
+            padding-right: 5px;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { border-color: white; }
+            50% { border-color: transparent; }
+        }
+
+        /* Buttons */
+        .buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .nav-button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            background: transparent;
+            color: white;
+            border: 1px solid white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Modal */
+        #contact-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: rgba(20, 20, 30, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 20px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .modal-content p {
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .modal-button {
+            padding: 12px 25px;
+            background: transparent;
+            color: white;
+            border: 1px solid white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .modal-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        #close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Music Control */
+        #music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        #music-control i {
+            font-size: 1.2rem;
+        }
+
+        /* Particle Canvas */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Intro Screen -->
+    <div id="intro-screen">
+        <button id="enter-button">Press to Enter</button>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <!-- Video Background -->
+        <video autoplay muted loop id="video-background">
+            <source src="https://cdn.videvo.net/videvo_files/video/free/2019-11/large_watermarked/190301_1_25_11_preview.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        
+        <!-- Overlay -->
+        <div id="overlay"></div>
+        
+        <!-- Particles -->
+        <canvas id="particles"></canvas>
+        
+        <!-- Content -->
+        <div id="content">
+            <img src="profile.png" alt="Zeth" id="profile-pic">
+            <h1 id="name">Zeth</h1>
+            
+            <div id="typing-container">
+                <span id="typing-text"></span>
+            </div>
+            
+            <div class="buttons">
+                <button class="nav-button">Projects</button>
+                <button class="nav-button" id="contact-button">Contact</button>
+                <button class="nav-button">About</button>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer>
+            &copy; 2025 Zira. All rights reserved.
+        </footer>
+        
+        <!-- Music Control -->
+        <div id="music-control">
+            <i class="fas fa-volume-up"></i>
+        </div>
+    </div>
+    
+    <!-- Contact Modal -->
+    <div id="contact-modal">
+        <div class="modal-content">
+            <button id="close-modal">&times;</button>
+            <h2>Contact Me</h2>
+            <p>Feel free to reach out to me on Discord or check out my projects:</p>
+            <p><strong>Discord:</strong> zeth.dev</p>
+            <div class="modal-buttons">
+                <a href="https://discord.gg/GyeJjupkdx" class="modal-button" target="_blank">Zira.xyz</a>
+                <a href="#" class="modal-button" target="_blank">YouTube</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Element -->
+    <audio id="bg-music" loop>
+        <source src="https://cdn.freesound.org/previews/412/412269_5121236-lq.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const introScreen = document.getElementById('intro-screen');
+            const enterButton = document.getElementById('enter-button');
+            const mainContent = document.getElementById('main-content');
+            const contactButton = document.getElementById('contact-button');
+            const contactModal = document.getElementById('contact-modal');
+            const closeModal = document.getElementById('close-modal');
+            const musicControl = document.getElementById('music-control');
+            const bgMusic = document.getElementById('bg-music');
+            const typingText = document.getElementById('typing-text');
+            
+            // Text for typing animation
+            const texts = [
+                "C++ Developer",
+                "Zira ud Asf",
+                "I'm Norwegian...",
+                "Creating awesome stuff!"
+            ];
+            let textIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+            let typingSpeed = 100;
+            
+            // Enter the website
+            enterButton.addEventListener('click', function() {
+                introScreen.style.opacity = '0';
+                
+                setTimeout(function() {
+                    introScreen.style.display = 'none';
+                    mainContent.style.display = 'block';
+                    bgMusic.play();
+                    typeText();
+                    initParticles();
+                }, 800);
+            });
+            
+            // Contact modal
+            contactButton.addEventListener('click', function() {
+                contactModal.style.display = 'flex';
+            });
+            
+            closeModal.addEventListener('click', function() {
+                contactModal.style.display = 'none';
+            });
+            
+            // Music control
+            let isMusicPlaying = true;
+            musicControl.addEventListener('click', function() {
+                if (isMusicPlaying) {
+                    bgMusic.pause();
+                    musicControl.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                } else {
+                    bgMusic.play();
+                    musicControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+                }
+                isMusicPlaying = !isMusicPlaying;
+            });
+            
+            // Typing animation
+            function typeText() {
+                const currentText = texts[textIndex];
+                
+                if (isDeleting) {
+                    // Remove characters
+                    typingText.textContent = currentText.substring(0, charIndex - 1);
+                    charIndex--;
+                    typingSpeed = 50;
+                } else {
+                    // Add characters
+                    typingText.textContent = currentText.substring(0, charIndex + 1);
+                    charIndex++;
+                    typingSpeed = 100;
+                }
+                
+                // Change text when complete
+                if (!isDeleting && charIndex === currentText.length) {
+                    isDeleting = true;
+                    typingSpeed = 1000; // Pause at the end
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    textIndex = (textIndex + 1) % texts.length;
+                    typingSpeed = 500; // Pause before starting next text
+                }
+                
+                setTimeout(typeText, typingSpeed);
+            }
+            
+            // Particle effect
+            function initParticles() {
+                const canvas = document.getElementById('particles');
+                const ctx = canvas.getContext('2d');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                
+                let particlesArray = [];
+                
+                // Mouse position
+                let mouse = {
+                    x: null,
+                    y: null,
+                    radius: 150
+                };
+                
+                window.addEventListener('mousemove', function(event) {
+                    mouse.x = event.x;
+                    mouse.y = event.y;
+                });
+                
+                // Particle class
+                class Particle {
+                    constructor() {
+                        this.x = Math.random() * canvas.width;
+                        this.y = Math.random() * canvas.height;
+                        this.size = Math.random() * 2 + 1;
+                        this.baseX = this.x;
+                        this.baseY = this.y;
+                        this.density = (Math.random() * 30) + 1;
+                        this.speedX = Math.random() * 2 - 1;
+                        this.speedY = Math.random() * 2 - 1;
+                        this.color = `rgba(255, 255, 255, ${Math.random() * 0.5 + 0.3})`;
+                    }
+                    
+                    draw() {
+                        ctx.fillStyle = this.color;
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    
+                    update() {
+                        // Move particles
+                        this.x += this.speedX * 0.3;
+                        this.y += this.speedY * 0.3;
+                        
+                        // Bounce off edges
+                        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+                        
+                        // Check mouse position
+                        let dx = mouse.x - this.x;
+                        let dy = mouse.y - this.y;
+                        let distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        // Mouse interaction
+                        if (distance < mouse.radius) {
+                            let forceDirectionX = dx / distance;
+                            let forceDirectionY = dy / distance;
+                            let force = (mouse.radius - distance) / mouse.radius;
+                            
+                            this.x -= forceDirectionX * force * this.density * 0.6;
+                            this.y -= forceDirectionY * force * this.density * 0.6;
+                        } else {
+                            // Return to original position slowly
+                            if (this.x !== this.baseX) {
+                                let dx = this.x - this.baseX;
+                                this.x -= dx / 20;
+                            }
+                            if (this.y !== this.baseY) {
+                                let dy = this.y - this.baseY;
+                                this.y -= dy / 20;
+                            }
+                        }
+                        
+                        this.draw();
+                    }
+                }
+                
+                // Create particles
+                function init() {
+                    particlesArray = [];
+                    for (let i = 0; i < 200; i++) {
+                        particlesArray.push(new Particle());
+                    }
+                }
+                
+                // Animation loop
+                function animate() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    for (let i = 0; i < particlesArray.length; i++) {
+                        particlesArray[i].update();
+                    }
+                    
+                    connectParticles();
+                    requestAnimationFrame(animate);
+                }
+                
+                // Draw lines between close particles
+                function connectParticles() {
+                    for (let a = 0; a < particlesArray.length; a++) {
+                        for (let b = a; b < particlesArray.length; b++) {
+                            let dx = particlesArray[a].x - particlesArray[b].x;
+                            let dy = particlesArray[a].y - particlesArray[b].y;
+                            let distance = Math.sqrt(dx * dx + dy * dy);
+                            
+                            if (distance < 100) {
+                                ctx.strokeStyle = `rgba(255, 255, 255, ${1 - distance/100})`;
+                                ctx.lineWidth = 0.5;
+                                ctx.beginPath();
+                                ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                                ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+                
+                // Handle resize
+                window.addEventListener('resize', function() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                    init();
+                });
+                
+                // Handle mouse leave
+                window.addEventListener('mouseout', function() {
+                    mouse.x = undefined;
+                    mouse.y = undefined;
+                });
+                
+                init();
+                animate();
+            }
+        });
+    </script>
+</body>
+</html>
